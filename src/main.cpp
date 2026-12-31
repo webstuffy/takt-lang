@@ -11,8 +11,8 @@
 const char* tokenTypeName(TokenType type) 
 {
     switch (type) {
-        case ADDITION:                return "ADDITION";
-        case SUBTRACTION:             return "SUBTRACTION";
+        case ADD:                return "ADDITION";
+        case SUB:             return "SUBTRACTION";
         case NUMBER:                  return "NUMBER";
         case NIL:                     return "NIL";
         case ENDL:                    return "ENDL";

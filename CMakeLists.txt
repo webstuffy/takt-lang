@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 4.4)
-project(progrint)
+cmake_minimum_required(VERSION 3.16)
+project(takt)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(progrint src/main.cpp
-        src/takt/takt.cpp
-        src/takt/takt.h
-        src/takt/takt_parser.cpp
-        src/takt/takt_parser.h)
+add_executable(tk src/main.cpp
+        "src/takt/lexer.cpp"
+        "src/takt/lexer.h"
+        
+         "src/takt/parser.h" "src/takt/parser.cpp" "src/takt/takt.h")

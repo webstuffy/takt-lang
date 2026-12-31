@@ -89,11 +89,11 @@ std::vector<Token> tokenize(const std::string &code)
 
         if (c == '-') 
         { // is it a subtraction?
-            tokens.push_back(Token{ SUBTRACTION });
+            tokens.push_back(Token{ SUB });
         }
         else if (c == '+') 
         { // is it an addition?
-            tokens.push_back(Token{ ADDITION });
+            tokens.push_back(Token{ ADD });
         }
         else if (c == 'n' && i + 2 < code.length() &&
                    code[i + 1] == 'i' && code[i + 2] == 'l') 
@@ -128,6 +128,7 @@ std::vector<Token> tokenize(const std::string &code)
         }
         if (hasID && isIdChar(c))
         {
+            std::cout << "id identified\n";
             id.push_back(c);
             continue;
         }
