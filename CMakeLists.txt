@@ -4,5 +4,7 @@ project(progrint)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(progrint src/main.cpp
-        src/progrint.cpp
-        src/progrint.h)
+        src/takt/takt.cpp
+        src/takt/takt.h
+        src/takt/takt_parser.cpp
+        src/takt/takt_parser.h)
