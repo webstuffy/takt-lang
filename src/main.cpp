@@ -3,39 +3,37 @@
 
 #include <string>
 #include <vector>
-#include "takt/takt.h"
-
 #include <sstream>
-#include <string>
 #include <type_traits>
 #include <variant>
-#include <vector>
 
-namespace {
 
-    const char* tokenTypeName(TokenType type) {
-        switch (type) {
-            case ADDITION:                return "ADDITION";
-            case SUBTRACTION:             return "SUBTRACTION";
-            case NUMBER:                  return "NUMBER";
-            case NIL:                     return "NIL";
-            case ENDL:                    return "ENDL";
-            case ENDF:                    return "ENDF";
-            case VARIABLE_KEYWORD:        return "VAR";
-            case CONSTANT_KEYWORD:        return "CONST";
-            default:                      return "UNKNOWN";
-        }
+const char* tokenTypeName(TokenType type) 
+{
+    switch (type) {
+        case ADDITION:                return "ADDITION";
+        case SUBTRACTION:             return "SUBTRACTION";
+        case NUMBER:                  return "NUMBER";
+        case NIL:                     return "NIL";
+        case ENDL:                    return "ENDL";
+        case ENDF:                    return "ENDF";
+        case VARIABLE_KEYWORD:        return "VAR";
+        case CONSTANT_KEYWORD:        return "CONST";
+        case IDENTIFIER:              return "IDENTIFIER";
+        case ASSIGN_TO:               return "ASSIGN TO";
+        default:                      return "UNKNOWN";
     }
+}
 
-    std::string formatNumber(long double val) {
-        std::ostringstream oss;
-        oss << val;
-        return oss.str();
-    }
+std::string formatNumber(long double val) 
+{
+    std::ostringstream oss;
+    oss << val;
+    return oss.str();
+}
 
-} // namespace
-
-std::string printLexer(const std::vector<Token>& tokens) {
+std::string printLexer(const std::vector<Token>& tokens) 
+{
     std::string out;
     out.reserve(tokens.size() * 24);
 
@@ -64,8 +62,9 @@ std::string printLexer(const std::vector<Token>& tokens) {
     return out;
 }
 
-int main() {
-    std::string code = "30.13+10\n-nil;var";
+int main() 
+{
+    std::string code = "const lexExample = 30.198 + 10;";
     auto tokens = tokenize(code);
     std::cout << printLexer(tokens) << std::endl;
     return 0;

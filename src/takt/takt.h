@@ -8,14 +8,18 @@
 static std::string nilDelimiters = " \n\r{([])}; ";
 
 #pragma region Nil
-static bool isNilDelimiter(char c) {
+static bool isNilDelimiter(char c) 
+{
     return nilDelimiters.find(c) != std::string_view::npos;
 }
 
-struct Nil {};
+struct Nil 
+{
+};
 
 #pragma endregion
-enum TokenType {
+enum TokenType 
+{
     // Operations
     ADDITION = 0, // +
     SUBTRACTION,  // -
@@ -23,33 +27,28 @@ enum TokenType {
     NUMBER,
     NIL,
     // Variable declarations
-    VARIABLE_KEYWORD,
-    CONSTANT_KEYWORD,
+    VARIABLE_KEYWORD, // mutable variable
+    CONSTANT_KEYWORD, // immutable variable
+
+    ASSIGN_TO, // assignment
+
+    IDENTIFIER, // Identifier
     // Special Tokens
     ENDL,
     ENDF,
     TOKENS_COUNT
 };
 
-
+// Create a type definiton of our token value
 using TokenValue = std::variant<std::monostate, long double, std::string, Nil>;
-struct Token {
+struct Token 
+{
     TokenType type;
 
-    TokenValue value;
+    TokenValue value = std::monostate{};
 };
 
-enum InstructionType {
-    // Expressions
-    ADD_EXPR,
-    SUB_EXPR,
 
-    VAR_EXPR
-};
-
-struct Instruction {
-    std::vector<Token> tokens;
-};
 
 std::vector<Token> tokenize(const std::string &code);
 
