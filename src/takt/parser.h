@@ -8,8 +8,9 @@
 enum NodeType
 {
 	// operations
-	ADD = 0,
-	SUB,
+	ADDITION = 0,
+	SUBTRACTION,
+	SINGLE_VALUE,
 
 	// assignments
 	VAR_ASSIGNMENT,
@@ -17,6 +18,13 @@ enum NodeType
 
 	// initial type
 	UNKNOWN
+};
+
+struct Identifier {
+	std::string id;
+	Identifier(std::string id) : id(id)
+	{
+	}
 };
 
 struct Node

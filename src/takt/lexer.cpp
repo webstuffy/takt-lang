@@ -128,7 +128,6 @@ std::vector<Token> tokenize(const std::string &code)
         }
         if (hasID && isIdChar(c))
         {
-            std::cout << "id identified\n";
             id.push_back(c);
             continue;
         }

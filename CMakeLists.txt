@@ -7,4 +7,4 @@ add_executable(tk src/main.cpp
         "src/takt/lexer.cpp"
         "src/takt/lexer.h"
         
-         "src/takt/parser.h" "src/takt/parser.cpp" "src/takt/takt.h")
+         "src/takt/parser.h" "src/takt/parser.cpp" "src/takt/takt.h" "src/takt/vm.h" "src/takt/vm.cpp")
