@@ -1,112 +1,81 @@
 #include "parser.h"
 
-#pragma region Helpers
-// Helper: builds a child Node for the initializer (either a single value or `a + b` / `a - b`)
-static bool isStopToken(TokenType type)
-{
-	return type == ENDL || type == ENDF;
+inline bool isOpType(TokenType tt) {
+	return tt == ADD || tt == SUB;
 }
 
-// Checks if an index of a token list is surrounded by a type
-inline bool isWrappedInTType(const std::vector<Token>& tokens, std::size_t i, TokenType t)
-{
-	if (i == 0 || i + 1 >= tokens.size())
-	{
-		return false;
-	}
-	return tokens[i - 1].type == t && tokens[i + 1].type == t;
+inline bool isLiteralOrIdent(TokenType tt) {
+	return tt == NUMBER || tt == NIL || tt == IDENTIFIER;
 }
 
-inline Node makeLiteral(const Token& value)
+std::vector<Node> parse(const std::vector<Token>& tokens)
 {
-	Node n{};
-	n.type = SINGLE_VALUE;
-	n.values.push_back(value.value);
-	return n;
-}
-inline Node makeVarDefinitionNode(bool isConst, const Token& identToken, Node initializer)
-{
-	Node node{};
-	node.type = isConst ? CONST_ASSIGNMENT : VAR_ASSIGNMENT;
-	node.values.push_back(identToken.value); // ID lives in values, not as a child Node
-	node.children.push_back(std::move(initializer));
-	return node;
-}
-
-inline bool isValType(const Token& t)
-{
-	if (t.type == NUMBER || t.type == NIL) { return true; } return false;
-}
-
-inline bool isOpType(Token& t)
-{
-	if (t.type == ADD || t.type == SUB) { return true; } return false;
-}
-inline NodeType nodeTypeFromTokenType(TokenType t)
-{
-	switch (t)
-	{
-	case ADD:
-		return ADDITION;
-	case SUB:
-		return SUBTRACTION;
-	default:
-		return UNKNOWN;
-	}
-}
-#pragma endregion
-
-
-std::vector<Node> parse(std::vector<Token> tokens)
-{
-	Node node;
 	std::vector<Node> result;
 
-	for (int i = 0; (size_t)i < tokens.size(); ++i)
+	for (size_t i = 0; i < tokens.size(); ++i)
 	{
 		Token t = tokens[i];
-		if (t.type == ADDITION && isWrappedInTType(tokens, i, NUMBER))	   
-		{															   
-			node.type = ADDITION;										   
-			node.values = {tokens[i - 1].value, tokens[i + 1].value};  
-			i++;													   
-			result.push_back(node);
-			node = {};
-			continue;
-		}															   
-		else if (t.type == SUB && isWrappedInTType(tokens, i, NUMBER)) 
+		if (t.type == ADD && i > 1 && i + 1 < tokens.size())
 		{
-			node.type = SUBTRACTION;
-			node.values = { tokens[i - 1].value, tokens[i + 1].value };
-			i++;
-			result.push_back(node);
-			node = {};
+			result.emplace_back(OperationNode{
+				tokens[i].value, tokens[i + 1].value, OperationNode::ADDITION
+			});
 			continue;
 		}
-		else if (
-			(t.type == CONSTANT_KEYWORD || t.type == VARIABLE_KEYWORD) &&
-			i + 3 < (int)tokens.size()) 
+		if (t.type == SUB && i > 1 && i + 1 < tokens.size())
 		{
-			if (tokens[i+1].type == IDENTIFIER && tokens[i+2].type == ASSIGN_TO && isValType(tokens[i+3]))
+			result.emplace_back(OperationNode{
+				tokens[i].value, tokens[i + 1].value, OperationNode::SUBTRACTION
+			});
+			continue;
+		}
+		if (t.type == NUMBER && !isOpType(tokens[i - 1].type) && isOpType(tokens[i + 1].type)) {
+			result.emplace_back(ValueNode{t.value});
+		}
+		if ((t.type == VARIABLE_KEYWORD || t.type == CONSTANT_KEYWORD) && i + 3 < tokens.size())
+		{
+			if (tokens[i + 1].type == IDENTIFIER &&
+				tokens[i + 2].type == ASSIGN_TO &&
+				isLiteralOrIdent(tokens[i + 3].type))
 			{
-				bool isOp = false; // Check if anything is being calculated at definition
-				if (tokens.size() > i + 5) 
-				{ 
-					isOp = true;
-					if (!isOpType(tokens[i + 4]))
-					{
-						isOp = false;
-					}
-				};
-				node = isOp ? makeVarDefinitionNode(
-					t.type == CONSTANT_KEYWORD, tokens[i + 1], Node{ SINGLE_VALUE,{ tokens[i + 3] } }
-				) : makeVarDefinitionNode(
-					t.type == CONSTANT_KEYWORD, tokens[i + 1], Node{
-						nodeTypeFromTokenType(t.type),{ tokens[i + 3], tokens[i + 5]
-				} });
-				result.push_back(node);
-				node = {};
-				i += isOp ? 2 : 4;
+				bool isConst = (t.type == CONSTANT_KEYWORD);
+				Identifier varName = {std::get<std::string>(tokens[i + 1].value)};
+
+				bool hasOp = (i + 5 < tokens.size()) &&
+							 isOpType(tokens[i + 4].type) &&
+							 isLiteralOrIdent(tokens[i + 5].type);
+
+				if (hasOp)
+				{
+					OperationNode::OpType kind = (tokens[i + 4].type == ADD)
+						? OperationNode::ADDITION
+						: OperationNode::SUBTRACTION;
+
+
+					result.emplace_back(VarDeclNode{
+						isConst,
+						varName,
+						OperationNode{
+							ValueNode{tokens[i + 3].value}, // left operand, e.g. "3.4"
+							ValueNode{tokens[i + 5].value}, // right operand, e.g. "0.6"
+							kind
+						}
+					});
+
+					i += 5; // loop's ++i moves to i + 6
+				}
+				else
+				{
+					result.emplace_back(VarDeclNode{
+						isConst,
+						varName,
+						ValueNode{ tokens[i + 3].value } // e.g. "10"
+					});
+
+					i += 3; // loop's ++i moves to i + 4
+				}
+
+				continue;
 			}
 		}
 	}

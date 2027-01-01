@@ -5,20 +5,6 @@
 #include <any>
 #include "lexer.h"
 
-enum NodeType
-{
-	// operations
-	ADDITION = 0,
-	SUBTRACTION,
-	SINGLE_VALUE,
-
-	// assignments
-	VAR_ASSIGNMENT,
-	CONST_ASSIGNMENT,
-
-	// initial type
-	UNKNOWN
-};
 
 struct Identifier {
 	std::string id;
@@ -27,13 +13,27 @@ struct Identifier {
 	}
 };
 
-struct Node
+
+struct ValueNode
 {
-	NodeType type = UNKNOWN;
-
-	std::vector<std::any> values{};
-
-	std::vector<Node> children{};
+	TokenValue lval;
 };
+
+struct OperationNode
+{
+	ValueNode lval, rval = {0.l};
+	enum OpType { ADDITION, SUBTRACTION } operation;
+};
+
+struct VarDeclNode
+{
+	bool isConst;
+	Identifier id;
+	std::variant<ValueNode, OperationNode> value;
+};
+
+
+
+using Node = std::variant<OperationNode, ValueNode, VarDeclNode>;
 
 std::vector<Node> parse(std::vector<Token> tokens);
